@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration</title>
+  <style>
+    /* ===== Theme: Emerald Green & Soft Beige ===== */
+    :root {
+      --primary: #176B55; --primary-dark: #0f4f3e; --secondary: #DDE8D9;
+      --background: #F7F3E9; --card: #FFFFFF; --text: #343B36;
+      --accent: #C49A5A; --error: #B3261E; --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--background); color: var(--text); line-height: 1.5;
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+    .page { flex: 1; width: 100%; max-width: 860px; margin: 0 auto; padding: 40px 16px; }
+    [hidden] { display: none !important; }
+
+    .card { background: var(--card); border-radius: var(--radius); box-shadow: 0 8px 30px rgba(23,107,85,.10); padding: 36px; }
+    .card-header { text-align: center; margin-bottom: 28px; }
+    .card-header h1, .empty-state h1 { color: var(--primary); font-size: 1.9rem; }
+    .card-header h1::after { content: ""; display: block; width: 60px; height: 3px; background: var(--accent); margin: 10px auto 0; border-radius: 2px; }
+    .card-header p { margin-top: 10px; opacity: .8; }
+
+    .section { border: 1px solid var(--secondary); border-radius: 12px; padding: 22px; margin-bottom: 24px; min-width: 0; }
+    .section legend, .section h2 { color: var(--primary); font-size: 1.15rem; font-weight: 700; padding: 0 10px; }
+    .section h2 { padding: 0 0 10px; margin-bottom: 16px; border-bottom: 2px solid var(--secondary); }
+
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    label, .label { font-weight: 600; font-size: .92rem; }
+
+    input[type="text"], input[type="tel"], input[type="email"], input[type="date"], input[type="number"], textarea {
+      width: 100%; padding: 11px 13px; font: inherit; color: var(--text); background: #fff;
+      border: 1.5px solid #c9d3c6; border-radius: 10px; transition: border-color .2s, box-shadow .2s;
+    }
+    textarea { resize: vertical; }
+    input:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(23,107,85,.18); }
+    .invalid { border-color: var(--error) !important; background: #fff8f7; }
+    .error { color: var(--error); font-size: .82rem; min-height: 1.1em; }
+
+    .radio-group { display: flex; gap: 22px; flex-wrap: wrap; padding: 6px 0; }
+    .radio { display: flex; align-items: center; gap: 7px; font-weight: 500; cursor: pointer; }
+    .radio input { accent-color: var(--primary); width: 17px; height: 17px; }
+
+    .edu-block { padding: 14px 0; }
+    .edu-block + .edu-block { border-top: 1px dashed var(--secondary); }
+    .edu-block h3 { color: var(--accent); font-size: 1rem; margin-bottom: 10px; }
+    .with-max { display: flex; align-items: center; gap: 10px; max-width: 320px; }
+    .max-badge { background: var(--secondary); color: var(--primary); font-weight: 700; padding: 10px 14px; border-radius: 10px; white-space: nowrap; }
+
+    .btn {
+      display: inline-block; background: var(--primary); color: #fff; border: none; padding: 13px 34px;
+      font: inherit; font-weight: 600; border-radius: 10px; cursor: pointer; text-decoration: none; text-align: center;
+      transition: background .25s, transform .2s, box-shadow .25s;
+    }
+    .btn:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(23,107,85,.3); }
+    form .btn { width: 100%; }
+
+    .profile-hero { display: flex; align-items: center; gap: 18px; background: var(--secondary); border-radius: 12px; padding: 22px; margin-bottom: 24px; }
+    .profile-hero h1 { color: var(--primary); font-size: 1.6rem; word-break: break-word; }
+    .subtitle { color: var(--accent); font-weight: 600; }
+    .avatar { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 1.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .info-grid.three { grid-template-columns: repeat(3, 1fr); }
+    .info-grid.one { grid-template-columns: 1fr; }
+    .info-grid > div { background: var(--background); border-left: 4px solid var(--accent); border-radius: 8px; padding: 12px 14px; }
+    dt { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; opacity: .7; }
+    dd { font-weight: 600; margin-top: 2px; word-break: break-word; white-space: pre-line; }
+    .success-note { background: var(--secondary); color: var(--primary); border-left: 4px solid var(--primary); border-radius: 10px; padding: 14px 18px; font-weight: 600; text-align: center; }
+    .empty-state { text-align: center; }
+    .empty-state p { margin: 14px 0 24px; }
+
+    .footer { background: var(--primary); color: #fff; text-align: center; padding: 16px; font-weight: 500; border-top: 3px solid var(--accent); }
+
+    @media (max-width: 768px) { .info-grid.three { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) {
+      .card { padding: 22px 16px; }
+      .grid, .info-grid { grid-template-columns: 1fr; }
+      .section { padding: 16px 12px; }
+      .card-header h1 { font-size: 1.5rem; }
+      .profile-hero { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <!-- ===== VIEW 1: Student Information Form ===== -->
+    <div id="formView">
+      <div class="card">
+        <header class="card-header">
+          <h1>Student Information Form</h1>
+          <p>Please fill in all the details below to register as a student.</p>
+        </header>
+
+        <form id="studentForm" novalidate>
+          <fieldset class="section">
+            <legend>Personal Information</legend>
+            <div class="grid">
+              <div class="field">
+                <label for="studentName">Student Name</label>
+                <input type="text" id="studentName" placeholder="e.g. Ahmed Khan">
+                <span class="error" id="studentNameError"></span>
+              </div>
+              <div class="field">
+                <label for="fatherName">Father's Name</label>
+                <input type="text" id="fatherName" placeholder="e.g. Muhammad Khan">
+                <span class="error" id="fatherNameError"></span>
+              </div>
+              <div class="field">
+                <label for="contact">Contact Number</label>
+                <input type="tel" id="contact" placeholder="03XX-XXXXXXX or +923XXXXXXXXX">
+                <span class="error" id="contactError"></span>
+              </div>
+              <div class="field">
+                <label for="cnic">CNIC Number</label>
+                <input type="text" id="cnic" placeholder="XXXXX-XXXXXXX-X" maxlength="15">
+                <span class="error" id="cnicError"></span>
+              </div>
+              <div class="field">
+                <label for="email">Gmail Address</label>
+                <input type="email" id="email" placeholder="example@gmail.com">
+                <span class="error" id="emailError"></span>
+              </div>
+              <div class="field">
+                <label for="dob">Date of Birth</label>
+                <input type="date" id="dob">
+                <span class="error" id="dobError"></span>
+              </div>
+              <div class="field full">
+                <span class="label">Gender</span>
+                <div class="radio-group">
+                  <label class="radio"><input type="radio" name="gender" value="Male"> Male</label>
+                  <label class="radio"><input type="radio" name="gender" value="Female"> Female</label>
+                  <label class="radio"><input type="radio" name="gender" value="Other"> Other</label>
+                </div>
+                <span class="error" id="genderError"></span>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="section">
+            <legend>Educational Information</legend>
+            <div class="edu-block">
+              <h3>Matriculation</h3>
+              <div class="field">
+                <label for="matricMarks">Obtained Marks</label>
+                <div class="with-max">
+                  <input type="number" id="matricMarks" min="0" max="1200" step="any" placeholder="e.g. 1020">
+                  <span class="max-badge">/ 1200</span>
+                </div>
+                <span class="error" id="matricMarksError"></span>
+              </div>
+            </div>
+            <div class="edu-block">
+              <h3>Intermediate</h3>
+              <div class="field">
+                <label for="interMarks">Obtained Marks</label>
+                <div class="with-max">
+                  <input type="number" id="interMarks" min="0" max="1200" step="any" placeholder="e.g. 980">
+                  <span class="max-badge">/ 1200</span>
+                </div>
+                <span class="error" id="interMarksError"></span>
+              </div>
+            </div>
+            <div class="edu-block">
+              <h3>Undergraduate / Graduation</h3>
+              <div class="field">
+                <label for="cgpa">Obtained CGPA</label>
+                <div class="with-max">
+                  <input type="number" id="cgpa" min="0" max="4" step="0.01" placeholder="e.g. 3.45">
+                  <span class="max-badge">/ 4.00</span>
+                </div>
+                <span class="error" id="cgpaError"></span>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="section">
+            <legend>Address Information</legend>
+            <div class="field">
+              <label for="address">Complete Address</label>
+              <textarea id="address" rows="4" placeholder="House no., street, city, province"></textarea>
+              <span class="error" id="addressError"></span>
+            </div>
+          </fieldset>
+
+          <button type="submit" class="btn">Submit</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===== VIEW 2: Student Profile ===== -->
+    <div id="profileView" hidden>
+      <div class="card empty-state" id="emptyState" hidden>
+        <h1>No Information Found</h1>
+        <p>No student information found. Please complete the registration form first.</p>
+        <button type="button" class="btn" id="goFormBtn">Go to Registration Form</button>
+      </div>
+
+      <div class="card" id="profileCard" hidden>
+        <header class="profile-hero">
+          <div class="avatar" id="avatar" aria-hidden="true"></div>
+          <div>
+            <h1>Review Your Submitted Information</h1>
+            <p class="subtitle">Please check that all the details below are correct.</p>
+          </div>
+        </header>
+
+        <section class="section">
+          <h2>Personal Information</h2>
+          <dl class="info-grid">
+            <div><dt>Student Name</dt><dd data-field="studentName"></dd></div>
+            <div><dt>Father's Name</dt><dd data-field="fatherName"></dd></div>
+            <div><dt>Contact Number</dt><dd data-field="contact"></dd></div>
+            <div><dt>CNIC Number</dt><dd data-field="cnic"></dd></div>
+            <div><dt>Gmail Address</dt><dd data-field="email"></dd></div>
+            <div><dt>Date of Birth</dt><dd data-field="dob"></dd></div>
+            <div><dt>Gender</dt><dd data-field="gender"></dd></div>
+          </dl>
+        </section>
+
+        <section class="section">
+          <h2>Educational Information</h2>
+          <dl class="info-grid three">
+            <div><dt>Matriculation</dt><dd data-field="matricMarks"></dd></div>
+            <div><dt>Intermediate</dt><dd data-field="interMarks"></dd></div>
+            <div><dt>Undergraduate / Graduation</dt><dd data-field="cgpa"></dd></div>
+          </dl>
+        </section>
+
+        <section class="section">
+          <h2>Address Information</h2>
+          <dl class="info-grid one">
+            <div><dt>Complete Address</dt><dd data-field="address"></dd></div>
+          </dl>
+        </section>
+
+        <div class="success-note">&#10004; Your information has been saved successfully.</div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer">Created by Muhammad Shehroz Hayat</footer>
+
+  <script>
+    /* Student Registration and Profile Display System (single-file version).
+       Two "pages" (views) are switched using the URL hash: #form and #review. */
+
+    const STORAGE_KEY = "studentProfile";
+    const MAX_MARKS = 1200;
+    const MAX_CGPA = 4;
+    const FIELDS = ["studentName", "fatherName", "contact", "cnic", "email", "dob",
+                    "gender", "matricMarks", "interMarks", "cgpa", "address"];
+
+    /* ---------- Helpers ---------- */
+    const $ = (id) => document.getElementById(id);
+    const getValue = (id) => $(id).value.trim();
+
+    function showError(id, message) {
+      const input = $(id);
+      if (input) input.classList.add("invalid");
+      $(id + "Error").textContent = message;
+    }
+    function clearError(id) {
+      const input = $(id);
+      if (input) input.classList.remove("invalid");
+      $(id + "Error").textContent = "";
+    }
+
+    function formatCnic(raw) {
+      const d = raw.replace(/\D/g, "").slice(0, 13);
+      if (d.length > 12) return `${d.slice(0, 5)}-${d.slice(5, 12)}-${d.slice(12)}`;
+      if (d.length > 5) return `${d.slice(0, 5)}-${d.slice(5)}`;
+      return d;
+    }
+
+    function todayString() {
+      const n = new Date();
+      return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+    }
+
+    function formatDate(value) {
+      const [y, m, d] = value.split("-").map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    }
+
+    function loadSaved() {
+      try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY)); } catch (e) { return null; }
+    }
+
+    /* ---------- Validators (return an error message, or "" when valid) ---------- */
+    function validateMarks(id, label) {
+      const v = getValue(id);
+      if (v === "") return `${label} obtained marks are required.`;
+      const n = Number(v);
+      if (isNaN(n)) return "Marks must be a number.";
+      if (n < 0) return "Marks cannot be negative.";
+      if (n > MAX_MARKS) return `Marks cannot exceed ${MAX_MARKS}.`;
+      return "";
+    }
+
+    const nameRule = /^[A-Za-z][A-Za-z\s.'-]{1,}$/;
+    const validators = {
+      studentName() {
+        const v = getValue("studentName");
+        if (!v) return "Student name is required.";
+        return nameRule.test(v) ? "" : "Name may contain letters and spaces only.";
+      },
+      fatherName() {
+        const v = getValue("fatherName");
+        if (!v) return "Father's name is required.";
+        return nameRule.test(v) ? "" : "Name may contain letters and spaces only.";
+      },
+      contact() {
+        const v = getValue("contact");
+        if (!v) return "Contact number is required.";
+        return /^(\+92|0)\d{10}$/.test(v.replace(/[\s-]/g, ""))
+          ? "" : "Enter a valid number, e.g. 03XX-XXXXXXX or +923XXXXXXXXX.";
+      },
+      cnic() {
+        const v = getValue("cnic");
+        if (!v) return "CNIC number is required.";
+        return /^\d{5}-?\d{7}-?\d$/.test(v) ? "" : "CNIC must be 13 digits (XXXXX-XXXXXXX-X).";
+      },
+      email() {
+        const v = getValue("email");
+        if (!v) return "Gmail address is required.";
+        return /^[A-Za-z0-9._%+-]+@gmail\.com$/i.test(v) ? "" : "Enter a valid Gmail address (example@gmail.com).";
+      },
+      dob() {
+        const v = getValue("dob");
+        if (!v) return "Date of birth is required.";
+        return v > todayString() ? "Date of birth cannot be in the future." : "";
+      },
+      gender() {
+        return document.querySelector('input[name="gender"]:checked') ? "" : "Please select a gender.";
+      },
+      matricMarks() { return validateMarks("matricMarks", "Matriculation"); },
+      interMarks() { return validateMarks("interMarks", "Intermediate"); },
+      cgpa() {
+        const v = getValue("cgpa");
+        if (v === "") return "CGPA is required.";
+        const n = Number(v);
+        if (isNaN(n)) return "CGPA must be a number.";
+        if (n < 0) return "CGPA cannot be negative.";
+        if (n > MAX_CGPA) return "CGPA cannot exceed 4.00.";
+        return "";
+      },
+      address() { return getValue("address") ? "" : "Complete address is required."; }
+    };
+
+    /* Validate one field, show/clear its error. Returns true when valid. */
+    function checkField(id) {
+      const message = validators[id]();
+      if (id === "gender") { $("genderError").textContent = message; return !message; }
+      if (message) showError(id, message); else clearError(id);
+      return !message;
+    }
+
+    /* ---------- Form view ---------- */
+    function fillFormFromSaved() {
+      const saved = loadSaved();
+      if (!saved) return;
+      FIELDS.forEach((id) => {
+        if (id === "gender") {
+          const r = document.querySelector(`input[name="gender"][value="${saved.gender}"]`);
+          if (r) r.checked = true;
+        } else if (saved[id] !== undefined) {
+          $(id).value = saved[id];
+        }
+      });
+    }
+
+    function setupForm() {
+      $("dob").max = todayString();
+      $("cnic").addEventListener("input", (e) => { e.target.value = formatCnic(e.target.value); });
+
+      FIELDS.forEach((id) => {
+        if (id === "gender") {
+          document.querySelectorAll('input[name="gender"]').forEach((r) =>
+            r.addEventListener("change", () => checkField("gender")));
+        } else {
+          const el = $(id);
+          el.addEventListener("input", () => { if (el.classList.contains("invalid")) checkField(id); });
+          el.addEventListener("blur", () => { if (el.value.trim() !== "") checkField(id); });
+        }
+      });
+
+      $("studentForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const results = FIELDS.map(checkField); // validate all, don't stop at first error
+        if (results.includes(false)) {
+          const bad = document.querySelector(".invalid");
+          if (bad) bad.focus();
+          return; // stay on the form; entered data is preserved
+        }
+        const data = {};
+        FIELDS.forEach((id) => {
+          data[id] = id === "gender" ? document.querySelector('input[name="gender"]:checked').value : getValue(id);
+        });
+        data.cnic = formatCnic(data.cnic);
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        window.location.hash = "review";
+      });
+    }
+
+    /* ---------- Profile view ---------- */
+    function renderProfile() {
+      const data = loadSaved();
+      const complete = data && FIELDS.every((k) => data[k] !== undefined && data[k] !== "");
+      $("emptyState").hidden = !!complete;
+      $("profileCard").hidden = !complete;
+      if (!complete) return;
+
+      const display = {
+        ...data,
+        dob: formatDate(data.dob),
+        matricMarks: `${data.matricMarks} / ${MAX_MARKS}`,
+        interMarks: `${data.interMarks} / ${MAX_MARKS}`,
+        cgpa: `${Number(data.cgpa).toFixed(2)} / 4.00`
+      };
+      // textContent (not innerHTML) so user input can never inject HTML
+      document.querySelectorAll("[data-field]").forEach((el) => { el.textContent = display[el.dataset.field]; });
+      $("avatar").textContent = data.studentName.charAt(0).toUpperCase();
+    }
+
+    /* ---------- View switching (hash router) ---------- */
+    function showView() {
+      const isProfile = window.location.hash === "#review";
+      $("formView").hidden = isProfile;
+      $("profileView").hidden = !isProfile;
+      if (isProfile) renderProfile(); else fillFormFromSaved();
+      window.scrollTo(0, 0);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      setupForm();
+      $("goFormBtn").addEventListener("click", () => { window.location.hash = "form"; });
+      window.addEventListener("hashchange", showView);
+      showView();
+    });
+  </script>
+</body>
+</html>
